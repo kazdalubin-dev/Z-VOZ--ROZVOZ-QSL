@@ -34,7 +34,8 @@ details.card>summary{display:flex;justify-content:space-between;align-items:cent
 header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-child(1) b{color:#1556a5}.stat:nth-child(2) b{color:#0f766e}.stat:nth-child(3) b{color:#b45309}.stat:nth-child(4) b{color:#15803d}.stat:nth-child(5) b{color:#7c3aed}.stat:nth-child(6) b{color:#64748b}.pay{background:linear-gradient(135deg,#e8f2ff,#eefaf3);border-color:#bfd7f5}:root[data-theme=dark] .pay{background:linear-gradient(135deg,#16283f,#14291f)}.record{border-left:5px solid #93c5fd;padding-left:10px}.record.weekend{border-left-color:#f59e0b}.record.holiday{border-left-color:#ef4444}details.card>summary h2{color:var(--blue)}
 .quick{margin-bottom:12px}.quick button.main{width:100%;border:0;border-radius:16px;padding:18px 14px;font-size:22px;font-weight:900;color:#fff;background:#15803d;box-shadow:0 3px 10px #0003;min-height:68px}.quick button.main.running{background:#b45309}.quick .sub{text-align:center;color:var(--muted);font-size:14px;font-weight:800;margin-top:8px}.quick .cancel{width:100%;margin-top:8px;border:1px solid var(--line);background:transparent;color:var(--red);border-radius:12px;padding:11px;font-weight:800}
 .stopbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.stopbtns a,.stopbtns button{flex:1;min-height:44px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:14px}.stopbtns .ok{background:#15803d;border-color:#15803d;color:#fff}.pnote{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--ink)}
-.layout{margin-top:10px;text-align:center}.lrow{display:grid;grid-template-columns:1fr 8px 1fr 1fr;gap:4px;margin-bottom:4px}.lrow i{font-style:normal;font-weight:900;padding:9px 0;border-radius:8px;border:1px dashed var(--line)}.lrow i.m{background:#2563eb;color:#fff;border-style:solid}.lrow i.s{background:#f59e0b;color:#1c1300;border-style:solid}.lrow span{background:var(--line);border-radius:4px}.lhead b{font-size:12px;color:var(--muted)}.lhead b:last-child{grid-column:span 2}.lhead span{background:none}.lend{font-size:11px;font-weight:800;color:var(--muted);margin:4px 0}
+.layout{margin-top:10px;text-align:center}.lrow{display:grid;grid-template-columns:1fr 8px 1fr 1fr;gap:4px;margin-bottom:4px}.lrow i{font-style:normal;font-weight:900;padding:9px 0;border-radius:8px;border:1px dashed var(--line)}.lrow i.m{background:#2563eb;color:#fff;border-style:solid}.lrow i.c{background:#0f766e;color:#fff;border-style:solid}.lrow i.s{background:#f59e0b;color:#1c1300;border-style:solid}.lrow span{background:var(--line);border-radius:4px}.lhead b{font-size:12px;color:var(--muted)}.lhead b:last-child{grid-column:span 2}.lhead span{background:none}.lend{font-size:11px;font-weight:800;color:var(--muted);margin:4px 0}
+.pedit{display:grid;grid-template-columns:1fr 56px 40px 56px;gap:8px;align-items:center;margin-top:8px;font-weight:800;text-align:center}.pedit span{text-align:left}.pedit button{min-height:46px;font-size:24px}.pedit b{font-size:22px}
 </style>
 <script>try{const t=localStorage.getItem('rozvozy_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head>
 <body>
@@ -47,7 +48,7 @@ header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-c
 <div class="stat"><b id="stShifts">0</b><span>SMĚNY</span></div><div class="stat"><b id="stHours">0:00</b><span>ODPRACOVÁNO</span></div><div class="stat"><b id="stStops">0</b><span>STOPŮ</span></div>
 <div class="stat"><b id="stLoaded">0</b><span>NALOŽENO</span></div><div class="stat"><b id="stUnloaded">0</b><span>SLOŽENO</span></div><div class="stat"><b id="stEmpty">0</b><span>PRÁZDNÉ</span></div>
 </section>
-<section class="card" id="weekCard"><div class="row"><span><b id="weekText"></b><br><span class="muted">verze 12</span></span><button class="small" id="weekSwap">Prohodit</button></div></section>
+<section class="card" id="weekCard"><div class="row"><span><b id="weekText"></b><br><span class="muted">verze 14</span></span><button class="small" id="weekSwap">Prohodit</button></div></section>
 <section class="card hidden" id="todayCard"></section>
 <section class="card pay" id="paySummary"></section>
 <details class="card" id="routeCard"><summary><h2>IMPORT TRASY</h2><span>⌄</span></summary>
@@ -92,7 +93,7 @@ header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-c
 <button class="secondary" id="restorePaste">OBNOVIT Z VLOŽENÉHO TEXTU</button>
 <label>NEBO VYBER SOUBOR</label><input type="file" id="restoreFile">
 <p class="muted">Data se ukládají v tomto prohlížeči. Zálohu si občas ulož třeba na Disk.</p></details>
-<p class="muted" style="text-align:center">Verze 12</p>
+<p class="muted" style="text-align:center">Verze 14</p>
 </main>
 <div class="undo hidden" id="undo"><span>Směna smazána.</span><button id="undoBtn">VRÁTIT</button></div>
 <script>
@@ -227,16 +228,19 @@ const xlTime=f=>{const m=Math.round((f%1)*1440)%1440;return String(Math.floor(m/
 const xlDate=n=>new Date(Date.UTC(1899,11,30)+Math.floor(n)*86400000).toISOString().slice(0,10);
 function parseRoutes(rows){const routes=[];let cur=null;for(const r of rows){
  if(typeof r.A==='number'&&typeof r.G==='number'&&typeof r.H==='number'&&r.H>40000){const start=xlTime(r.G);
-  cur={no:r.A,crew:[r.C,r.D].filter(Boolean).join(' ').replace(/\s*\+\s*/g,' + '),plate:r.E||'',load:String(r.F||''),start,delivery:xlDate(r.H),date:xlDate(start>='12:00'?r.H-1:r.H),info:String(r.M||''),stops:[]};routes.push(cur)}
- else if(cur&&typeof r.A==='number'&&r.E){cur.stops.push({name:r.E,address:[r.B,r.C].filter(Boolean).join(', '),window:String(r.G||''),phone:r.F?String(r.F):'',a:+r.I||0,b:+r.J||0,time:typeof r.H==='number'?xlTime(r.H):String(r.H||''),info:String(r.M||'')})}
- }return routes}
+  cur={no:r.A,crew:[r.C,r.D].filter(Boolean).join(' ').replace(/\s*\+\s*/g,' + '),plate:r.E||'',load:String(r.F||''),start,delivery:xlDate(r.H),date:xlDate(start>='12:00'?r.H-1:r.H),info:String(r.M||''),stops:[],hasCh:String(r.K||'').trim()==='CH'};routes.push(cur)}
+ else if(cur&&typeof r.A==='number'&&r.E){cur.stops.push({name:r.E,address:[r.B,r.C].filter(Boolean).join(', '),window:String(r.G||''),phone:r.F?String(r.F):'',a:+r.I||0,b:+r.J||0,c:cur.hasCh&&typeof r.K==='number'?r.K:0,total:typeof r.L==='number',time:typeof r.H==='number'?xlTime(r.H):String(r.H||''),info:String(r.M||'')})}
+ }
+ /* u posledního řádku bývá ve sloupci K součet trasy, ne chlazené */
+ for(const t of routes){const z=t.stops[t.stops.length-1];if(z&&!z.total&&z.c&&z.c>=t.stops.reduce((n,x)=>n+x.a+x.b+(x===z?0:x.c),0))z.c=0}
+ return routes}
 async function readRoutes(buf){const files=await unzip(buf),ss=files['xl/sharedStrings.xml']||'';
  const strings=[...ss.matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m=>xmlText(m[1]));
  return Object.keys(files).filter(n=>n.includes('worksheets/')).sort().flatMap(n=>parseRoutes(sheetRows(files[n],strings)))}
 const plain=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const findRoutes=(routes,name)=>routes.filter(r=>plain(r.crew).split(/[^a-z]+/).includes(plain(name).trim()));
 /*END-ROUTE-PARSER*/
-const pallets=r=>r.stops.reduce((n,s)=>n+s.a+s.b,0);
+const pallets=r=>r.stops.reduce((n,s)=>n+s.a+s.b+(s.c||0),0);
 const czDate=d=>new Date(d+'T12:00:00').toLocaleDateString('cs-CZ');
 function showRoute(r){if(!r){$('routeView').innerHTML='';return}
  $('routeView').innerHTML=`<div class="preview">Trasa ${esc(r.no)} · závoz ${czDate(r.delivery)}<br>Odjezd ${czDate(r.date)} ${esc(r.start)}<br>${esc(r.crew)} · ${esc(r.plate)} · ${esc(r.load)}${r.info?'<br>'+esc(r.info):''}</div>`+stopsHtml(r)}
@@ -244,29 +248,42 @@ function store(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch
 function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Nepodařilo se uložit.')}}
 const placeKey=s=>(s.name+'|'+s.address).toLowerCase(), doneKey=(r,i)=>r.delivery+'|'+r.no+'|'+i;
 function stopHtml(r,i){const mine=weekType(r.delivery)!=='load',s=r.stops[i],done=store('rozvozy_done')[doneKey(r,i)],note=store('rozvozy_places')[placeKey(s)];
- return`<div class="record"><b>${done?'✅ ':''}${i+1}. ${esc(s.name)}</b><div class="meta">${esc(s.window)}${s.time?' ('+esc(s.time)+')':''} · palet ${s.a+s.b} (❄️ ${s.a} mraž. · 📦 ${s.b} suché)${done?' · <b>vyloženo '+esc(done)+'</b>':''}<br>${esc(s.address)}${s.info?'<br><b>'+esc(s.info)+'</b>':''}</div>${note?'<div class="meta pnote">📝 '+esc(note)+'</div>':''}
+ return`<div class="record"><b>${done?'✅ ':''}${i+1}. ${esc(s.name)}</b><div class="meta">${esc(s.window)}${s.time?' ('+esc(s.time)+')':''} · palet ${s.a+s.b+(s.c||0)} (❄️ ${s.a} mraž. · 🧊 ${s.c||0} chlaz. · 📦 ${s.b} suché)${done?' · <b>vyloženo '+esc(done)+'</b>':''}<br>${esc(s.address)}${s.info?'<br><b>'+esc(s.info)+'</b>':''}</div>${note?'<div class="meta pnote">📝 '+esc(note)+'</div>':''}
  <div class="stopbtns"><a class="small" href="https://maps.google.com/?q=${encodeURIComponent(s.address)}" target="_blank" rel="noopener">🧭 Mapa</a>${s.phone?'<a class="small" href="tel:+'+esc(s.phone.replace(/\D/g,''))+'">📞 Volat</a>':''}<button class="small" data-r="note" data-k="${esc(placeKey(s))}">📝 Pozn.</button>${mine?`<button class="small${done?' ok':''}" data-r="done" data-k="${esc(doneKey(r,i))}">${done?'Zpět':'✅ Vyloženo'}</button>`:''}</div></div>`}
 function stopsHtml(r){return r.stops.map((s,i)=>stopHtml(r,i)).join('')}
 /*LAYOUT*/
-/* komora 7 (1 řada) a komora 14 (2 řady), 7 míst na délku; mražené vždy vepředu */
-function layout(stops){const list=k=>stops.flatMap((s,i)=>Array(s[k]).fill(i+1)),M=list('a'),S=list('b');if(M.length+S.length>21)return null;
+/* komora 1 (1 řada, 7 míst) a komora 2 (2 řady, 14 míst); od kabiny mražené, chlazené, suché; v komoře nejvýš dvě teploty (jedna příčka) */
+function layout(stops){const list=k=>stops.flatMap((s,i)=>Array(s[k]||0).fill(i+1)),M=list('a'),C=list('c'),S=list('b');if(M.length+C.length+S.length>21)return null;
  const split=(l,n,late)=>late?[l.slice(l.length-n),l.slice(0,l.length-n)]:[l.slice(0,n),l.slice(n)];
  const rows=(l,w,t)=>{const d=[...l].sort((a,b)=>b-a),out=[];for(let i=0;i<d.length;i+=w)out.push(d.slice(i,i+w).map(n=>({n,t})));return out};
  const moves=ch=>{let c=ch.map(r=>r.slice());return stops.map((_,k)=>{let m=0;const first=c.findIndex(r=>r.some(p=>p.n===k+1));if(first>=0)c.slice(first+1).forEach(r=>r.forEach(p=>{if(p.n>k+1)m++}));c=c.map(r=>r.filter(p=>p.n!==k+1));return m})};
- let best=null;for(let x=Math.min(7,M.length);x>=0;x--)for(let y=0;y<=Math.min(7-x,S.length);y++)for(const lm of[false,true])for(const ls of[false,true]){
-  const[ms,mb]=split(M,x,lm),[ds,db]=split(S,y,ls),small=[...rows(ms,1,'m'),...rows(ds,1,'s')],big=[...rows(mb,2,'m'),...rows(db,2,'s')];
-  if(big.length>7)continue;const a=moves(small),b=moves(big),per=a.map((v,i)=>v+b[i]),cost=per.reduce((n,v)=>n+v,0);
-  if(!best||cost<best.cost)best={small,big,per,cost}}
+ const types=(...n)=>n.filter(v=>v>0).length,sides=n=>n?[false,true]:[false];let best=null;
+ for(let x=Math.min(7,M.length);x>=0;x--)for(let z=0;z<=Math.min(7-x,C.length);z++)for(let y=0;y<=Math.min(7-x-z,S.length);y++){
+  if(types(x,z,y)>2||types(M.length-x,C.length-z,S.length-y)>2)continue;
+  if(Math.ceil((M.length-x)/2)+Math.ceil((C.length-z)/2)+Math.ceil((S.length-y)/2)>7)continue;
+  for(const lm of sides(x))for(const lc of sides(z))for(const ls of sides(y)){
+   const[ms,mb]=split(M,x,lm),[cs,cb]=split(C,z,lc),[ds,db]=split(S,y,ls),small=[...rows(ms,1,'m'),...rows(cs,1,'c'),...rows(ds,1,'s')],big=[...rows(mb,2,'m'),...rows(cb,2,'c'),...rows(db,2,'s')];
+   const a=moves(small),b=moves(big),per=a.map((v,i)=>v+b[i]),cost=per.reduce((n,v)=>n+v,0);
+   if(!best||cost<best.cost)best={small,big,per,cost}}}
  return best}
 /*END-LAYOUT*/
 function drawLayout(r){const l=layout(r.stops);if(!l)return'<div class="preview">Víc palet než 21 nebo se nevejdou po komorách, výkres nejde sestavit.</div>';
- const cell=p=>p?`<i class="${p.t}">${p.t==='m'?'❄️':'📦'}${p.n}</i>`:'<i></i>',pad=ch=>Array.from({length:7},(_,i)=>ch[i]||[]);
+ const cell=p=>p?`<i class="${p.t}">${{m:'❄️',c:'🧊',s:'📦'}[p.t]}${p.n}</i>`:'<i></i>',pad=ch=>Array.from({length:7},(_,i)=>ch[i]||[]);
  const big=pad(l.big),html=pad(l.small).map((row,i)=>`<div class="lrow">${cell(row[0])}<span></span>${cell(big[i][0])}${cell(big[i][1])}</div>`).join('');
  const moves=l.per.map((v,i)=>v?`<br>Zastávka ${i+1} (${esc(r.stops[i].name)}): přesunout ${v} pal.`:'').join('');
- return`<div class="layout"><div class="lrow lhead"><b>komora 7</b><span></span><b>komora 14</b></div><div class="lend">KABINA</div>${html}<div class="lend">DVEŘE</div></div><p class="muted">Číslo = pořadí vykládky.${moves||'<br>Nic se nemusí přesouvat ✅'}</p>`}
-function loadPlan(r){const done=store('rozvozy_loaded'),sum=(list,k)=>list.reduce((n,x)=>n+x.s[k],0),all=r.stops.map((s,i)=>({s,i})).reverse(),ok=all.filter(x=>done[doneKey(r,x.i)]);
- return`<div class="preview">Naloženo ${sum(ok,'a')+sum(ok,'b')} z ${pallets(r)} palet<br>❄️ mražené ${sum(ok,'a')} z ${sum(all,'a')} · 📦 suché ${sum(ok,'b')} z ${sum(all,'b')}</div>${drawLayout(r)}<p class="muted">Seznam: shora dolů od poslední zastávky.</p>`+all.map((x,n)=>{const d=done[doneKey(r,x.i)];
- return`<div class="record"><b>${d?'✅ ':''}${n+1}. ${esc(x.s.name)}</b><div class="meta">${x.i+1}. vykládka · ❄️ mražené <b>${x.s.a}</b> · 📦 suché <b>${x.s.b}</b></div><div class="stopbtns"><button class="small${d?' ok':''}" data-r="load" data-k="${esc(doneKey(r,x.i))}">${d?'Zpět':'Naloženo'}</button></div></div>`}).join('')}
+ return`<div class="layout"><div class="lrow lhead"><b>komora 1</b><span></span><b>komora 2</b></div><div class="lend">KABINA</div>${html}<div class="lend">DVEŘE</div></div><p class="muted">Číslo = pořadí vykládky.${moves||'<br>Nic se nemusí přesouvat ✅'}</p>`}
+/* úprava počtu palet při nakládce */
+let editStop=null;
+const TYPES=[['a','❄️ mražené'],['c','🧊 chlazené'],['b','📦 suché']];
+function diffText(s){if(!s.orig)return'';const d=TYPES.map(([k,n])=>{const v=(s[k]||0)-(s.orig[k]||0);return v?n+' '+(v>0?'+':'−')+Math.abs(v):''}).filter(Boolean).join(' · ');return d?`<div class="meta pnote">✏️ Oproti rozpisu: ${d}</div>`:''}
+function editBox(s,i){if(editStop!==i)return'';return TYPES.map(([k,n])=>`<div class="pedit"><span>${n}</span><button class="small" data-r="minus" data-k="${i}|${k}">−</button><b>${s[k]||0}</b><button class="small" data-r="plus" data-k="${i}|${k}">+</button></div>`).join('')}
+function changePallets(i,k,step){const r=activeRoute();if(!r)return;const s=r.stops[i],before=pallets(r);
+ if(!s.orig)s.orig={a:s.a,b:s.b,c:s.c||0};s[k]=Math.max(0,(s[k]||0)+step);keep('rozvozy_route',r);
+ /* rozpracovaná směna se stejnou trasou dostane nový počet */
+ if(!editingId&&formRoute&&formRoute.no===r.no&&formRoute.delivery===r.delivery){formRoute=r;if(num('loaded')===before)$('loaded').value=pallets(r);preview()}}
+function loadPlan(r){const done=store('rozvozy_loaded'),sum=(list,k)=>list.reduce((n,x)=>n+(x.s[k]||0),0),all=r.stops.map((s,i)=>({s,i})).reverse(),ok=all.filter(x=>done[doneKey(r,x.i)]);
+ return`<div class="preview">Naloženo ${sum(ok,'a')+sum(ok,'b')+sum(ok,'c')} z ${pallets(r)} palet<br>❄️ mražené ${sum(ok,'a')} z ${sum(all,'a')} · 🧊 chlazené ${sum(ok,'c')} z ${sum(all,'c')} · 📦 suché ${sum(ok,'b')} z ${sum(all,'b')}</div>${drawLayout(r)}<p class="muted">Seznam: shora dolů od poslední zastávky.</p>`+all.map((x,n)=>{const d=done[doneKey(r,x.i)];
+ return`<div class="record"><b>${d?'✅ ':''}${n+1}. ${esc(x.s.name)}</b><div class="meta">${x.i+1}. vykládka · ❄️ mražené <b>${x.s.a}</b> · 🧊 chlazené <b>${x.s.c||0}</b> · 📦 suché <b>${x.s.b}</b></div>${diffText(x.s)}${editBox(x.s,x.i)}<div class="stopbtns"><button class="small" data-r="edit" data-k="${x.i}">${editStop===x.i?'Hotovo':'✏️ Upravit počet'}</button><button class="small${d?' ok':''}" data-r="load" data-k="${esc(doneKey(r,x.i))}">${d?'Zpět':'Naloženo'}</button></div></div>`}).join('')}
 function activeRoute(){const r=store('rozvozy_route');return Array.isArray(r.stops)?r:null}
 function renderToday(){const r=activeRoute(),el=$('todayCard');if(!r||r.delivery<today()){el.classList.add('hidden');return}
  el.classList.remove('hidden');if(weekType(r.delivery)==='load'){const open=el.querySelector('details[data-t="1"]')?.open;
@@ -276,7 +293,9 @@ function renderToday(){const r=activeRoute(),el=$('todayCard');if(!r||r.delivery
 function refreshStops(){const open=[...document.querySelectorAll('#records details[open]')].map(d=>d.dataset.o);render();showRoute(activeRoute());
  open.forEach(k=>{const d=document.querySelector('#records details[data-o="'+k+'"]');if(d)d.open=true})}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const k=b.dataset.k;
- if(b.dataset.r==='load'){const d=store('rozvozy_loaded');if(d[k])delete d[k];else d[k]=1;keep('rozvozy_loaded',d)}
+ if(b.dataset.r==='edit'){editStop=editStop===+k?null:+k}
+ else if(b.dataset.r==='plus'||b.dataset.r==='minus'){const[i,t]=k.split('|');changePallets(+i,t,b.dataset.r==='plus'?1:-1)}
+ else if(b.dataset.r==='load'){const d=store('rozvozy_loaded');if(d[k])delete d[k];else d[k]=1;keep('rozvozy_loaded',d)}
  else if(b.dataset.r==='done'){const d=store('rozvozy_done');if(d[k])delete d[k];else d[k]=new Date().toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});keep('rozvozy_done',d)}
  else{const n=store('rozvozy_places'),t=prompt('Poznámka k provozovně (parkování, vjezd, kdo otevírá):',n[k]||'');if(t===null)return;if(t.trim())n[k]=t.trim();else delete n[k];keep('rozvozy_places',n)}
  refreshStops()});
@@ -300,7 +319,7 @@ function autoDiet(){if(manualDiet||editingId)return;const m=mins($('start').valu
 ['date','start','end'].forEach(id=>$(id).addEventListener('input',()=>{autoDiet();preview()}));
 ['cz','sk'].forEach(id=>$(id).addEventListener('input',()=>{manualDiet=true}));
 function useRoute(r){if(($('start').value||$('end').value||editingId)&&!confirm('Přepsat rozpracovanou směnu trasou '+r.no+'?'))return;
- clearForm();formRoute=r;$('date').value=r.delivery;const load=weekType(r.delivery)==='load',p=pallets(r);
+ editStop=null;clearForm();formRoute=r;$('date').value=r.delivery;const load=weekType(r.delivery)==='load',p=pallets(r);
  if(!load)$('start').value=r.start;$('loaded').value=p;$('unloaded').value=load?0:p;
  stopCount=load?0:Math.min(15,r.stops.length);$('stopCount').textContent=stopCount;
  $('note').value=load?'Nakládka Jirny pro kolegu · trasa '+r.no:'Trasa '+r.no+': '+r.stops.map(s=>s.name).join(', ');
