@@ -32,6 +32,7 @@ details.card>summary{display:flex;justify-content:space-between;align-items:cent
 .undo button{border:0;border-radius:10px;padding:9px 13px;font-weight:900}
 .badge{background:#ffffff22;border:1px solid #ffffff55;color:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:800}
 header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-child(1) b{color:#1556a5}.stat:nth-child(2) b{color:#0f766e}.stat:nth-child(3) b{color:#b45309}.stat:nth-child(4) b{color:#15803d}.stat:nth-child(5) b{color:#7c3aed}.stat:nth-child(6) b{color:#64748b}.pay{background:linear-gradient(135deg,#e8f2ff,#eefaf3);border-color:#bfd7f5}:root[data-theme=dark] .pay{background:linear-gradient(135deg,#16283f,#14291f)}.record{border-left:5px solid #93c5fd;padding-left:10px}.record.weekend{border-left-color:#f59e0b}.record.holiday{border-left-color:#ef4444}details.card>summary h2{color:var(--blue)}
+.quick{margin-bottom:12px}.quick button.main{width:100%;border:0;border-radius:16px;padding:18px 14px;font-size:22px;font-weight:900;color:#fff;background:#15803d;box-shadow:0 3px 10px #0003;min-height:68px}.quick button.main.running{background:#b45309}.quick .sub{text-align:center;color:var(--muted);font-size:14px;font-weight:800;margin-top:8px}.quick .cancel{width:100%;margin-top:8px;border:1px solid var(--line);background:transparent;color:var(--red);border-radius:12px;padding:11px;font-weight:800}
 .stopbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.stopbtns a,.stopbtns button{flex:1;min-height:44px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:14px}.stopbtns .ok{background:#15803d;border-color:#15803d;color:#fff}.pnote{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--ink)}
 .layout{margin-top:10px;text-align:center}.lrow{display:grid;grid-template-columns:1fr 8px 1fr 1fr;gap:4px;margin-bottom:4px}.lrow i{font-style:normal;font-weight:900;padding:9px 0;border-radius:8px;border:1px dashed var(--line)}.lrow i.m{background:#2563eb;color:#fff;border-style:solid}.lrow i.s{background:#f59e0b;color:#1c1300;border-style:solid}.lrow span{background:var(--line);border-radius:4px}.lhead b{font-size:12px;color:var(--muted)}.lhead b:last-child{grid-column:span 2}.lhead span{background:none}.lend{font-size:11px;font-weight:800;color:var(--muted);margin:4px 0}
 </style>
@@ -41,11 +42,12 @@ header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-c
 <div class="month"><button id="prev">‹</button><span id="monthTitle"></span><button id="next">›</button></div>
 <div class="row" style="margin-top:9px"><span class="badge" id="loadedInfo"></span><span class="badge" id="backupInfo"></span></div></header>
 <main>
+<section class="quick"><button class="main" id="quickBtn">▶ Začít směnu</button><div class="sub hidden" id="quickInfo"></div><button class="cancel hidden" id="quickCancel">Zrušit rozjetou směnu</button></section>
 <section class="stats">
 <div class="stat"><b id="stShifts">0</b><span>SMĚNY</span></div><div class="stat"><b id="stHours">0:00</b><span>ODPRACOVÁNO</span></div><div class="stat"><b id="stStops">0</b><span>STOPŮ</span></div>
 <div class="stat"><b id="stLoaded">0</b><span>NALOŽENO</span></div><div class="stat"><b id="stUnloaded">0</b><span>SLOŽENO</span></div><div class="stat"><b id="stEmpty">0</b><span>PRÁZDNÉ</span></div>
 </section>
-<section class="card" id="weekCard"><div class="row"><span><b id="weekText"></b><br><span class="muted">verze 11</span></span><button class="small" id="weekSwap">Prohodit</button></div></section>
+<section class="card" id="weekCard"><div class="row"><span><b id="weekText"></b><br><span class="muted">verze 12</span></span><button class="small" id="weekSwap">Prohodit</button></div></section>
 <section class="card hidden" id="todayCard"></section>
 <section class="card pay" id="paySummary"></section>
 <details class="card" id="routeCard"><summary><h2>IMPORT TRASY</h2><span>⌄</span></summary>
@@ -90,7 +92,7 @@ header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-c
 <button class="secondary" id="restorePaste">OBNOVIT Z VLOŽENÉHO TEXTU</button>
 <label>NEBO VYBER SOUBOR</label><input type="file" id="restoreFile">
 <p class="muted">Data se ukládají v tomto prohlížeči. Zálohu si občas ulož třeba na Disk.</p></details>
-<p class="muted" style="text-align:center">Verze 11</p>
+<p class="muted" style="text-align:center">Verze 12</p>
 </main>
 <div class="undo hidden" id="undo"><span>Směna smazána.</span><button id="undoBtn">VRÁTIT</button></div>
 <script>
@@ -175,7 +177,7 @@ $('save').onclick=()=>{const s=formShift();if(!s.date||!s.start||!s.end)return a
  if(km(s)>1500&&!confirm('Ujeto vychází '+km(s)+' km. Je to správně?'))return;
  if(!editingId&&shifts.some(x=>x.date===s.date)&&!confirm('Na toto datum už směna existuje. Přesto uložit další?'))return;
  s.id=editingId||newId();const i=shifts.findIndex(x=>x.id===editingId);if(i>=0)shifts[i]=s;else shifts.push(s);
- shown=new Date(s.date+'T12:00:00');shown.setDate(1);try{localStorage.removeItem('rozvozy_draft2')}catch(e){}
+ shown=new Date(s.date+'T12:00:00');shown.setDate(1);try{localStorage.removeItem('rozvozy_draft2');const r=runningShift();if(r&&r.date===s.date&&r.start===s.start)localStorage.removeItem('rozvozy_running')}catch(e){}renderQuick();
  $('formCard').open=false;clearForm();persist();window.scrollTo({top:0,behavior:'smooth'})};
 $('records').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const s=shifts.find(x=>x.id===b.dataset.id);if(!s)return;
  if(b.dataset.a==='edit'){editingId=s.id;formRoute=s.route;$('formTitle').textContent='UPRAVIT SMĚNU';$('date').value=s.date;$('start').value=s.start;$('end').value=s.end;
@@ -312,5 +314,36 @@ $('routeFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('rout
   if(found.length===1)useRoute(found[0]);else found.forEach(r=>{const b=document.createElement('button');b.className='secondary';b.textContent='Trasa '+r.no+' · '+czDate(r.delivery)+' · odjezd '+r.start;b.onclick=()=>useRoute(r);$('routeChoice').appendChild(b)})
  }catch(err){alert('Rozpis se nepodařilo načíst: '+err.message)}e.target.value=''};
 
-load();showRates();$('date').value=today();loadDraft();render();preview();showRoute(activeRoute());
+
+/* rychlé zadání směny jedním klepnutím */
+const nowTime=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function runningShift(){try{const r=JSON.parse(localStorage.getItem('rozvozy_running')||'null');return r&&r.date&&r.start?r:null}catch(e){return null}}
+function renderQuick(){const r=runningShift(),b=$('quickBtn');
+ if(!r){b.textContent='▶ Začít směnu';b.classList.remove('running');$('quickInfo').classList.add('hidden');$('quickCancel').classList.add('hidden');return}
+ const el=Math.max(0,Math.floor((Date.now()-(r.startedAt||Date.now()))/60000));
+ b.textContent='⏹ Ukončit směnu · '+fmtH(el);b.classList.add('running');
+ $('quickInfo').textContent='Směna běží od '+czDate(r.date)+' '+r.start+(r.date!==today()?' (záznam bude pod datem začátku)':'');
+ $('quickInfo').classList.remove('hidden');$('quickCancel').classList.remove('hidden')}
+$('quickBtn').onclick=()=>{const r=runningShift();
+ if(!r){const run={date:today(),start:nowTime(),startedAt:Date.now()};
+  try{localStorage.setItem('rozvozy_running',JSON.stringify(run))}catch(e){alert('Nepodařilo se uložit začátek směny.');return}
+  if(!editingId){$('date').value=run.date;$('start').value=run.start;$('end').value='';preview()}
+  renderQuick();return}
+ /* ukončení: předvyplnit formulář, ostatní vyplněné údaje (palety, stopy, km) nechat */
+ editingId=null;$('formTitle').textContent='＋ NOVÁ SMĚNA';$('save').textContent='ULOŽIT SMĚNU';$('cancelEdit').classList.add('hidden');
+ if($('date').value!==r.date||$('start').value!==r.start){formRoute=null;manualDiet=false;
+  ['loaded','unloaded','empty','cz','sk'].forEach(id=>$(id).value=0);stopCount=0;$('stopCount').textContent=0;$('note').value='';
+  const last=[...shifts].filter(x=>x.kmEnd!=null).sort((a,b)=>a.date.localeCompare(b.date)).pop();$('kmStart').value=last?last.kmEnd:'';$('kmEnd').value=''}
+ $('date').value=r.date;$('start').value=r.start;$('end').value=nowTime();
+ try{localStorage.removeItem('rozvozy_running')}catch(e){}
+ autoDiet();preview();renderQuick();$('formCard').open=true;
+ $('formCard').scrollIntoView({behavior:'smooth',block:'start'})};
+$('quickCancel').onclick=()=>{const r=runningShift();if(!r)return;
+ if(!confirm('Zrušit rozjetou směnu od '+czDate(r.date)+' '+r.start+'? Záznam se neuloží.'))return;
+ try{localStorage.removeItem('rozvozy_running')}catch(e){}
+ if(!editingId&&$('date').value===r.date&&$('start').value===r.start&&!$('end').value){$('start').value='';preview()}
+ renderQuick()};
+setInterval(renderQuick,20000);document.addEventListener('visibilitychange',renderQuick);
+
+load();showRates();$('date').value=today();loadDraft();render();preview();showRoute(activeRoute());renderQuick();
 </script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{})</script></body></html>
