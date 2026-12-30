@@ -50,7 +50,7 @@ header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-c
 <div class="stat"><b id="stShifts">0</b><span>SMĚNY</span></div><div class="stat"><b id="stHours">0:00</b><span>ODPRACOVÁNO</span></div><div class="stat"><b id="stStops">0</b><span>STOPŮ</span></div>
 <div class="stat"><b id="stLoaded">0</b><span>NALOŽENO</span></div><div class="stat"><b id="stUnloaded">0</b><span>SLOŽENO</span></div><div class="stat"><b id="stEmpty">0</b><span>PRÁZDNÉ</span></div>
 </section>
-<section class="card" id="weekCard"><div class="row"><span><b id="weekText"></b><br><span class="muted">verze 16</span></span><button class="small" id="weekSwap">Prohodit</button></div></section>
+<section class="card" id="weekCard"><div class="row"><span><b id="weekText"></b><br><span class="muted">verze 17</span></span><button class="small" id="weekSwap">Prohodit</button></div></section>
 <section class="card hidden" id="todayCard"></section>
 <section class="card pay" id="paySummary"></section>
 <details class="card" id="routeCard"><summary><h2>IMPORT TRASY</h2><span>⌄</span></summary>
@@ -95,7 +95,7 @@ header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-c
 <button class="secondary" id="restorePaste">OBNOVIT Z VLOŽENÉHO TEXTU</button>
 <label>NEBO VYBER SOUBOR</label><input type="file" id="restoreFile">
 <p class="muted">Data se ukládají v tomto prohlížeči. Zálohu si občas ulož třeba na Disk.</p></details>
-<p class="muted" style="text-align:center">Verze 16</p>
+<p class="muted" style="text-align:center">Verze 17</p>
 </main>
 <div class="undo hidden" id="undo"><span>Směna smazána.</span><button id="undoBtn">VRÁTIT</button></div>
 <script>
@@ -124,7 +124,7 @@ function dayType(date){const d=new Date(date+'T12:00:00'),e=easter(d.getFullYear
  const hol=new Set(['01-01','05-01','05-08','07-05','07-06','09-28','10-28','11-17','12-24','12-25','12-26',f(-2),f(1)]);
  if(hol.has(date.slice(5)))return'holiday';return[0,6].includes(d.getDay())?'weekend':'work'}
 function payParts(s){const r=s.payRates||rates,pct=dayType(s.date)==='holiday'?+r.holidayPct||0:dayType(s.date)==='weekend'?+r.weekendPct||0:0;
- return{hours:dur(s)/60*(+r.hour||0)*(1+pct/100),loaded:s.loaded*(+r.loaded||0),unloaded:s.unloaded*(+r.unloaded||0),stops:s.stopsCount*(+r.stop||0)}}
+ return{hours:dur(s)/60*(+r.hour||0)*(1+pct/100),loaded:(s.kind!=='load'&&s.date>='2026-12-28'?0:s.loaded*(+r.loaded||0)),unloaded:s.unloaded*(+r.unloaded||0),stops:s.stopsCount*(+r.stop||0)}}
 const pay=s=>{const p=payParts(s);return Math.round((p.hours+p.loaded+p.unloaded+p.stops)*100)/100};
 const money=n=>(+n||0).toLocaleString('cs-CZ',{maximumFractionDigits:2});
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
@@ -173,15 +173,17 @@ $('startNow').onclick=()=>setNow('start');$('endNow').onclick=()=>setNow('end');
 $('calcCz').onclick=()=>{const m=mins($('start').value,$('end').value);if(!m)return alert('Vyplň časy směny.');manualDiet=true;$('cz').value=dietCz(m);preview()};
 $('calcSk').onclick=()=>{const m=mins($('start').value,$('end').value);if(!m)return alert('Vyplň časy směny.');manualDiet=true;$('sk').value=dietSk(m);preview()};
 $('copyLast').onclick=()=>{const l=[...shifts].sort((a,b)=>a.date.localeCompare(b.date)).pop();if(!l)return alert('Zatím není co kopírovat.');$('start').value=l.start;$('end').value=l.end;preview()};
-$('clearForm').onclick=clearForm;$('cancelEdit').onclick=clearForm;
+/* opuštění úpravy starší směny vrátí rozepsanou novou */
+function leaveEdit(){let d=null;try{d=localStorage.getItem('rozvozy_draft2')}catch(e){}clearForm();if(!d)return;try{localStorage.setItem('rozvozy_draft2',d)}catch(e){}loadDraft();preview()}
+$('clearForm').onclick=()=>editingId?leaveEdit():clearForm();$('cancelEdit').onclick=leaveEdit;
 $('save').onclick=()=>{const s=formShift();if(!s.date||!s.start||!s.end)return alert('Vyplň datum a časy.');
  if(!dur(s))return alert('Začátek a konec jsou stejné.');if(dur(s)>960&&!confirm('Směna vychází na '+fmtH(dur(s))+' hodin. Je to správně?'))return;
  if(s.kmStart!=null&&s.kmEnd!=null&&s.kmEnd<s.kmStart)return alert('Km na konci je menší než na začátku.');
  if(km(s)>1500&&!confirm('Ujeto vychází '+km(s)+' km. Je to správně?'))return;
  if(!editingId&&shifts.some(x=>x.date===s.date)&&!confirm('Na toto datum už směna existuje. Přesto uložit další?'))return;
- s.id=editingId||newId();const i=shifts.findIndex(x=>x.id===editingId);if(i>=0)shifts[i]=s;else shifts.push(s);
- shown=new Date(s.date+'T12:00:00');shown.setDate(1);try{localStorage.removeItem('rozvozy_draft2');const r=runningShift();if(r&&(r.shift||r.date)===s.date&&r.start===s.start)localStorage.removeItem('rozvozy_running')}catch(e){}renderQuick();
- $('formCard').open=false;clearForm();persist();window.scrollTo({top:0,behavior:'smooth'})};
+ const wasEdit=!!editingId;s.id=editingId||newId();const i=shifts.findIndex(x=>x.id===editingId);if(i>=0)shifts[i]=s;else shifts.push(s);
+ shown=new Date(s.date+'T12:00:00');shown.setDate(1);try{if(!wasEdit)localStorage.removeItem('rozvozy_draft2');const r=runningShift();if(r&&(r.shift||r.date)===s.date&&r.start===s.start)localStorage.removeItem('rozvozy_running')}catch(e){}renderQuick();
+ $('formCard').open=false;if(wasEdit)leaveEdit();else clearForm();persist();window.scrollTo({top:0,behavior:'smooth'})};
 $('records').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const s=shifts.find(x=>x.id===b.dataset.id);if(!s)return;
  if(b.dataset.a==='edit'){editingId=s.id;formRoute=s.route;$('formTitle').textContent='UPRAVIT SMĚNU';$('date').value=s.date;$('start').value=s.start;$('end').value=s.end;
   $('kmStart').value=s.kmStart??'';$('kmEnd').value=s.kmEnd??'';$('loaded').value=s.loaded;$('unloaded').value=s.unloaded;$('empty').value=s.empty;
@@ -254,9 +256,10 @@ function showRoute(r){if(!r){$('routeView').innerHTML='';return}
 function store(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}}
 function keep(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){alert('Nepodařilo se uložit.')}}
 const placeKey=s=>(s.name+'|'+s.address).toLowerCase(), doneKey=(r,i)=>r.delivery+'|'+r.no+'|'+i;
+function telNo(p){const d=String(p).replace(/\D/g,'');if(/^\s*\+/.test(p))return'+'+d;if(d.startsWith('00'))return'+'+d.slice(2);if(d.length===9&&d[0]!=='0')return'+420'+d;return d[0]==='0'?d:'+'+d}
 function stopHtml(r,i){const mine=weekType(r.delivery)!=='load',s=r.stops[i],done=store('rozvozy_done')[doneKey(r,i)],note=store('rozvozy_places')[placeKey(s)];
  return`<div class="record"><b>${done?'✅ ':''}${i+1}. ${esc(s.name)}</b><div class="meta">${esc(s.window)}${s.time?' ('+esc(s.time)+')':''} · palet ${s.a+s.b+(s.c||0)} (❄️ ${s.a} mraž. · 🧊 ${s.c||0} chlaz. · 📦 ${s.b} suché)${done?' · <b>vyloženo '+esc(done)+'</b>':''}<br>${esc(s.address)}${s.info?'<br><b>'+esc(s.info)+'</b>':''}</div>${note?'<div class="meta pnote">📝 '+esc(note)+'</div>':''}
- <div class="stopbtns"><a class="small" href="https://maps.google.com/?q=${encodeURIComponent(s.address)}" target="_blank" rel="noopener">🧭 Mapa</a>${s.phone?'<a class="small" href="tel:+'+esc(s.phone.replace(/\D/g,''))+'">📞 Volat</a>':''}<button class="small" data-r="note" data-k="${esc(placeKey(s))}">📝 Pozn.</button>${mine?`<button class="small${done?' ok':''}" data-r="done" data-k="${esc(doneKey(r,i))}">${done?'Zpět':'✅ Vyloženo'}</button>`:''}</div></div>`}
+ <div class="stopbtns"><a class="small" href="https://maps.google.com/?q=${encodeURIComponent(s.address)}" target="_blank" rel="noopener">🧭 Mapa</a>${s.phone?'<a class="small" href="tel:'+telNo(s.phone)+'">📞 Volat</a>':''}<button class="small" data-r="note" data-k="${esc(placeKey(s))}">📝 Pozn.</button>${mine?`<button class="small${done?' ok':''}" data-r="done" data-k="${esc(doneKey(r,i))}">${done?'Zpět':'✅ Vyloženo'}</button>`:''}</div></div>`}
 function stopsHtml(r){return r.stops.map((s,i)=>stopHtml(r,i)).join('')}
 /*LAYOUT*/
 /* komora 1 (1 řada, 7 míst) a komora 2 (2 řady, 14 míst); od kabiny mražené, chlazené, suché; v komoře nejvýš dvě teploty (jedna příčka) */
@@ -359,7 +362,7 @@ $('quickBtn').onclick=()=>{const r=runningShift();
   if(!editingId){$('date').value=run.shift;$('start').value=run.start;$('end').value='';preview()}
   renderQuick();return}
  /* ukončení: předvyplnit formulář, ostatní vyplněné údaje (palety, stopy, km) nechat */
- editingId=null;$('formTitle').textContent='＋ NOVÁ SMĚNA';$('save').textContent='ULOŽIT SMĚNU';$('cancelEdit').classList.add('hidden');
+ if(editingId)leaveEdit();
  const day=r.shift||r.date;
  if($('date').value!==day||$('start').value!==r.start){formRoute=null;manualDiet=false;
   ['loaded','unloaded','empty','cz','sk'].forEach(id=>$(id).value=0);stopCount=0;$('stopCount').textContent=0;$('note').value='';
