@@ -4,7 +4,7 @@
 :root[data-theme=dark]{--blue:#2f6fcb;--ink:#e6ebf2;--muted:#9aa6b5;--bg:#0e141c;--line:#2b3645;--card:#161e29;--field:#0f1620;--btn:#243348;--soft:#1b2430;--red:#ff9a95;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Roboto,Arial,sans-serif;font-size:16px}
 header{background:linear-gradient(135deg,#0d3f7d,#1556a5 55%,#1d7fc4);color:#fff;padding:max(14px,env(safe-area-inset-top)) 16px 12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(19px,5.5vw,25px);margin:0;white-space:nowrap}h2{font-size:19px;margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}h1{font-size:clamp(16px,4.8vw,25px);margin:0;white-space:nowrap}h2{font-size:19px;margin:0}
 button{font:inherit}.small{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:11px;padding:9px 12px;font-weight:800}
 .month{display:flex;align-items:center;justify-content:center;gap:14px;font-size:19px;font-weight:800;margin-top:12px}.month button{border:1px solid #ffffff55;background:#ffffff22;color:#fff;border-radius:11px;font-size:22px;padding:4px 16px}
 main{max-width:650px;margin:auto;padding:14px 12px calc(22px + env(safe-area-inset-bottom))}
@@ -36,10 +36,12 @@ header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-c
 .stopbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.stopbtns a,.stopbtns button{flex:1;min-height:44px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;font-size:14px}.stopbtns .ok{background:#15803d;border-color:#15803d;color:#fff}.pnote{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--ink)}
 .layout{margin-top:10px;text-align:center}.lrow{display:grid;grid-template-columns:1fr 8px 1fr 1fr;gap:4px;margin-bottom:4px}.lrow i{font-style:normal;font-weight:900;padding:9px 0;border-radius:8px;border:1px dashed var(--line)}.lrow i.m{background:#2563eb;color:#fff;border-style:solid}.lrow i.c{background:#0f766e;color:#fff;border-style:solid}.lrow i.s{background:#f59e0b;color:#1c1300;border-style:solid}.lrow span{background:var(--line);border-radius:4px}.lhead b{font-size:12px;color:var(--muted)}.lhead b:last-child{grid-column:span 2}.lhead span{background:none}.lend{font-size:11px;font-weight:800;color:var(--muted);margin:4px 0}
 .pedit{display:grid;grid-template-columns:1fr 56px 40px 56px;gap:8px;align-items:center;margin-top:8px;font-weight:800;text-align:center}.pedit span{text-align:left}.pedit button{min-height:46px;font-size:24px}.pedit b{font-size:22px}
+/* čitelnější drobné písmo */
+.meta,.muted{font-size:15px}label{font-size:14px}.stat span{font-size:12px}.badge{font-size:14px}.pay{font-size:17px}.stopbtns a,.stopbtns button{font-size:16px;min-height:48px}.lend,.lhead b{font-size:14px}.lrow i{font-size:18px}.quick .sub{font-size:16px}
 </style>
 <script>try{const t=localStorage.getItem('rozvozy_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script></head>
 <body>
-<header><div class="row"><h1>DENNÍ VÝKAZ ŘIDIČE</h1><button class="small" id="theme">Vzhled</button></div>
+<header><div class="row"><h1>DENNÍ VÝKAZ ŘIDIČE</h1><span style="display:flex;gap:8px"><button class="small" id="fontBtn" aria-label="Velikost písma">A+</button><button class="small" id="theme">Vzhled</button></span></div>
 <div class="month"><button id="prev">‹</button><span id="monthTitle"></span><button id="next">›</button></div>
 <div class="row" style="margin-top:9px"><span class="badge" id="loadedInfo"></span><span class="badge" id="backupInfo"></span></div></header>
 <main>
@@ -48,7 +50,7 @@ header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-c
 <div class="stat"><b id="stShifts">0</b><span>SMĚNY</span></div><div class="stat"><b id="stHours">0:00</b><span>ODPRACOVÁNO</span></div><div class="stat"><b id="stStops">0</b><span>STOPŮ</span></div>
 <div class="stat"><b id="stLoaded">0</b><span>NALOŽENO</span></div><div class="stat"><b id="stUnloaded">0</b><span>SLOŽENO</span></div><div class="stat"><b id="stEmpty">0</b><span>PRÁZDNÉ</span></div>
 </section>
-<section class="card" id="weekCard"><div class="row"><span><b id="weekText"></b><br><span class="muted">verze 14</span></span><button class="small" id="weekSwap">Prohodit</button></div></section>
+<section class="card" id="weekCard"><div class="row"><span><b id="weekText"></b><br><span class="muted">verze 15</span></span><button class="small" id="weekSwap">Prohodit</button></div></section>
 <section class="card hidden" id="todayCard"></section>
 <section class="card pay" id="paySummary"></section>
 <details class="card" id="routeCard"><summary><h2>IMPORT TRASY</h2><span>⌄</span></summary>
@@ -93,7 +95,7 @@ header .small{background:#ffffff22;border-color:#ffffff55;color:#fff}.stat:nth-c
 <button class="secondary" id="restorePaste">OBNOVIT Z VLOŽENÉHO TEXTU</button>
 <label>NEBO VYBER SOUBOR</label><input type="file" id="restoreFile">
 <p class="muted">Data se ukládají v tomto prohlížeči. Zálohu si občas ulož třeba na Disk.</p></details>
-<p class="muted" style="text-align:center">Verze 14</p>
+<p class="muted" style="text-align:center">Verze 15</p>
 </main>
 <div class="undo hidden" id="undo"><span>Směna smazána.</span><button id="undoBtn">VRÁTIT</button></div>
 <script>
@@ -210,6 +212,11 @@ function restoreText(text){const x=JSON.parse(text.replace(/^\uFEFF/,'').trim())
  if(x.rates)rates={...DEFAULT_RATES,...x.rates};shifts=list.map(normalize);if(x.places)keep('rozvozy_places',x.places);if(x.weeks)keep('rozvozy_weeks',x.weeks);if(x.loadedStops)keep('rozvozy_loaded',x.loadedStops);if(x.done)keep('rozvozy_done',x.done);if(x.activeRoute)keep('rozvozy_route',x.activeRoute);showRoute(activeRoute());showRates();clearForm();persist();alert('Obnoveno '+shifts.length+' směn.')}
 $('restorePaste').onclick=()=>{try{restoreText($('restoreText').value)}catch(e){alert('Zálohu se nepodařilo načíst: '+e.message)}};
 $('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{restoreText(await f.text())}catch(err){alert('Zálohu se nepodařilo načíst: '+err.message)}e.target.value=''};
+/* velikost písma: větší → největší → normální */
+const ZOOMS=[1.12,1.25,1];
+let zoomAt=0;try{zoomAt=Math.max(0,ZOOMS.indexOf(+localStorage.getItem('rozvozy_zoom')))}catch(e){}
+const applyZoom=()=>{document.querySelector('main').style.zoom=ZOOMS[zoomAt]};applyZoom();
+$('fontBtn').onclick=()=>{zoomAt=(zoomAt+1)%ZOOMS.length;applyZoom();try{localStorage.setItem('rozvozy_zoom',ZOOMS[zoomAt])}catch(e){}};
 $('theme').onclick=()=>{const cur=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=cur;try{localStorage.setItem('rozvozy_theme',cur)}catch(e){}};
 /*ROUTE-PARSER*/
 async function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder();let e=buf.byteLength-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('Soubor není .xlsx.');
